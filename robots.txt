@@ -16,6 +16,7 @@ User-agent: Bytespider
 User-agent: Cohere-ai
 Allow: /
 Disallow: /cdn-cgi/
+Disallow: /api/
 Disallow: /admin
 Disallow: /admin.html
 Disallow: /signature.html

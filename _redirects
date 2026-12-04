@@ -40,6 +40,8 @@
 /contact.html             /                                       301
 /about                    /                                       301
 /about.html               /                                       301
+/grand-opening-special    /rooms                                  301
+/grand-opening-special.html /rooms                                301
 
 # 5. Cloudflare Email Protection Crawler 404 Prevention
 /cdn-cgi/l/email-protection /                                     301

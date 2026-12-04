@@ -9,8 +9,12 @@
   Cache-Control: no-cache, no-store, must-revalidate
 /admin
   Cache-Control: no-cache, no-store, must-revalidate
+  X-Robots-Tag: noindex, nofollow
 /admin.html
   Cache-Control: no-cache, no-store, must-revalidate
+  X-Robots-Tag: noindex, nofollow
+/api/*
+  X-Robots-Tag: noindex, nofollow
 
 # Static Assets: Long-term immutable caching for performance and Core Web Vitals
 /*.css

@@ -23,21 +23,17 @@ export async function onRequest(context) {
     return new Response('Not Found', { status: 404 });
   }
 
-  // 1. Force Apex domain: 301 redirect www.cool-cat.co.za -> cool-cat.co.za
-  if (url.hostname === 'www.cool-cat.co.za') {
-    const target = new URL(request.url);
-    target.hostname = 'cool-cat.co.za';
-    return Response.redirect(target.toString(), 301);
+  // 1-4. Single-hop canonicalization: apex domain, legacy aliases, trailing slash, and .html stripping
+  const target = new URL(request.url);
+  let targetPath = url.pathname;
+
+  if (targetPath.length > 1 && targetPath.endsWith('/') && !targetPath.startsWith('/api/')) {
+    targetPath = targetPath.slice(0, -1);
   }
 
-  // 2. Direct 301 redirects for test-calendar to avoid redirect chains & loops
-  if (url.pathname === '/test-calendar' || url.pathname === '/test-calendar/' || url.pathname === '/test-calendar.html') {
-    const target = new URL('/book', request.url);
-    return Response.redirect(target.toString(), 301);
-  }
-
-  // 3. Direct 301 redirects for common aliases and legacy paths
   const legacyRedirects = {
+    '/test-calendar': '/book',
+    '/test-calendar.html': '/book',
     '/cancellation-policy': '/cancellation',
     '/cancellation-policy.html': '/cancellation',
     '/terms-and-conditions': '/terms',
@@ -56,20 +52,40 @@ export async function onRequest(context) {
     '/contact.html': '/',
     '/about': '/',
     '/about.html': '/',
+    '/grand-opening-special': '/rooms',
+    '/grand-opening-special.html': '/rooms',
     '/cdn-cgi/l/email-protection': '/',
   };
 
-  if (legacyRedirects[url.pathname]) {
-    const target = new URL(legacyRedirects[url.pathname], request.url);
+  if (legacyRedirects[targetPath]) {
+    targetPath = legacyRedirects[targetPath];
+  } else if (targetPath === '/index.html') {
+    targetPath = '/';
+  } else if (targetPath.endsWith('.html') && targetPath !== '/404.html' && !targetPath.startsWith('/api/')) {
+    targetPath = targetPath.slice(0, -5);
+  }
+
+  const needsHostRedirect = url.hostname === 'www.cool-cat.co.za';
+  if (needsHostRedirect || targetPath !== url.pathname) {
+    if (needsHostRedirect) {
+      target.hostname = 'cool-cat.co.za';
+    }
+    target.pathname = targetPath;
     return Response.redirect(target.toString(), 301);
   }
 
-  // 4. Normalize trailing slash for non-root paths (e.g. /rooms/ -> /rooms) with 301
-  if (url.pathname.length > 1 && url.pathname.endsWith('/') && !url.pathname.startsWith('/api/')) {
-    const cleanPath = url.pathname.slice(0, -1);
-    const target = new URL(cleanPath + url.search, request.url);
-    return Response.redirect(target.toString(), 301);
+  const response = await next();
+
+  // Prevent search engines from indexing API endpoints
+  if (url.pathname.startsWith('/api/')) {
+    const headers = new Headers(response.headers);
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   }
 
-  return await next();
+  return response;
 }

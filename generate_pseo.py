@@ -63,7 +63,15 @@ def generate():
         page_content = page_content.replace('{{faq_question}}', loc.get('faq_question', f"How far is Cool-Cat from {loc['landmark']}?"))
         page_content = page_content.replace('{{faq_answer}}', loc.get('faq_answer', f"{loc['landmark']} is located approximately {loc['distance_km']} from Cool-Cat in Strand."))
         page_content = page_content.replace('{{related_html}}', related_html)
-        page_content = page_content.replace('{{image_url}}', loc.get('image_url', '../1. Ocean.jpg'))
+        raw_img = loc.get('image_url', '../1. Ocean.jpg')
+        if raw_img.startswith('http://') or raw_img.startswith('https://'):
+            og_image_url = raw_img
+        else:
+            clean_img = raw_img.lstrip('./').replace(' ', '%20')
+            og_image_url = f"https://cool-cat.co.za/{clean_img}"
+
+        page_content = page_content.replace('{{image_url}}', raw_img)
+        page_content = page_content.replace('{{og_image_url}}', og_image_url)
         page_content = page_content.replace('{{image_alt}}', loc.get('image_alt', f"{loc['landmark']} – near Cool-Cat Strand B&B"))
         
         # Update CSS path
