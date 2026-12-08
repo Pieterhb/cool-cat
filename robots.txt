@@ -1,19 +1,8 @@
-# Allow all search engines and AI crawlers
+# robots.txt for https://cool-cat.co.za/
+# Default: allow search engines, AI search/fetchers, approved AI training
+# (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, Meta-ExternalAgent),
+# and AhrefsBot / SemrushBot.
 User-agent: *
-User-agent: GPTBot
-User-agent: ChatGPT-User
-User-agent: ClaudeBot
-User-agent: Claude-SearchBot
-User-agent: Claude-Web
-User-agent: PerplexityBot
-User-agent: Amazonbot
-User-agent: Amzn-SearchBot
-User-agent: Google-Extended
-User-agent: Applebot
-User-agent: Applebot-Extended
-User-agent: Meta-ExternalAgent
-User-agent: Bytespider
-User-agent: Cohere-ai
 Allow: /
 Disallow: /cdn-cgi/
 Disallow: /api/
@@ -24,5 +13,25 @@ Disallow: /pseo_template.html
 Disallow: /*backup*
 Disallow: /*.txt$
 Disallow: /data/
+
+# Block aggressive / bulk-dataset AI crawlers
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+# Block unnecessary commercial SEO / scraping crawlers
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /
 
 Sitemap: https://cool-cat.co.za/sitemap.xml
