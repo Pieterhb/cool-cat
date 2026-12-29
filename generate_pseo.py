@@ -32,6 +32,44 @@ def generate():
         
         # Build highlights HTML
         highlights_html = "\n".join([f"<li>{h}</li>" for h in loc.get('highlights', [])])
+
+        # Build rich detailed description HTML (supports **bold** inline markers)
+        paragraphs = loc.get('detailed_description', [])
+        if not paragraphs:
+            paragraphs = [loc['intro_text']]
+        desc_parts = []
+        for para in paragraphs:
+            safe_para = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', para)
+            desc_parts.append(f'<p style="margin-bottom: 1.1rem;">{safe_para}</p>')
+        detailed_description_html = "\n".join(desc_parts)
+
+        # Build unique FAQs HTML + JSON-LD
+        faqs = loc.get('faqs', [])
+        if not faqs:
+            faqs = [{"q": loc.get('faq_question', f"How far is Cool-Cat from {loc['landmark']}?"),
+                     "a": loc.get('faq_answer', f"{loc['landmark']} is located approximately {loc['distance_km']} from Cool-Cat in Strand.")}]
+        faqs_html_parts = []
+        faq_schema_items = []
+        for item in faqs:
+            q = item['q']
+            a = item['a']
+            faqs_html_parts.append(
+                f'<div style="margin-bottom: 1rem;">'
+                f'<h4 style="font-size: 1.05rem; color: var(--sapphire-blue); margin-bottom: 0.3rem;">{q}</h4>'
+                f'<p style="color: var(--text-dark); line-height: 1.6; margin: 0;">{a}</p>'
+                f'</div>'
+            )
+            faq_schema_items.append({
+                "@type": "Question",
+                "name": q,
+                "acceptedAnswer": {"@type": "Answer", "text": a}
+            })
+        faqs_html = "\n".join(faqs_html_parts)
+        faq_schema_json = json.dumps(faq_schema_items, ensure_ascii=False)
+
+        meta_desc = loc.get('meta_description', loc['intro_text'])
+        meta_desc_json = meta_desc.replace('\\', '\\\\').replace('"', '\\"')
+        local_guide_heading = loc.get('local_guide_heading', f"Visiting {loc['landmark']} from Strand")
         
         # Build related cards HTML
         related_cards = []
@@ -57,6 +95,12 @@ def generate():
         page_content = page_content.replace('{{route_directions}}', loc.get('route_directions', 'Conveniently accessible from Cool-Cat in Strand.'))
         page_content = page_content.replace('{{travel_tip}}', loc['travel_tip'])
         page_content = page_content.replace('{{intro_text}}', loc['intro_text'])
+        page_content = page_content.replace('{{meta_description}}', meta_desc)
+        page_content = page_content.replace('{{meta_description_json}}', meta_desc_json)
+        page_content = page_content.replace('{{local_guide_heading}}', local_guide_heading)
+        page_content = page_content.replace('{{detailed_description_html}}', detailed_description_html)
+        page_content = page_content.replace('{{faqs_html}}', faqs_html)
+        page_content = page_content.replace('{{faq_schema_json}}', faq_schema_json)
         page_content = page_content.replace('{{highlights_html}}', highlights_html)
         page_content = page_content.replace('{{recommended_room}}', loc.get('recommended_room', 'King Arthur Room or Deluxe Suite'))
         page_content = page_content.replace('{{best_for}}', loc.get('best_for', 'Holidaymakers, weekend travelers, and exploring False Bay'))
@@ -109,8 +153,9 @@ def generate():
                 <a href="/explore/{loc['slug']}" class="location-card">
                     <span style="font-size: 0.78rem; font-weight: 700; color: var(--orange); text-transform: uppercase;">{cat_name}</span>
                     <h3 style="margin: 0.4rem 0 0.3rem; font-size: 1.15rem; color: var(--sapphire-blue-dark);">{loc['landmark']}</h3>
-                    <p style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 0.6rem;">{loc['distance_km']} away &bull; {loc['driving_time']}</p>
-                    <p style="color: var(--sapphire-blue); font-size: 0.9rem; font-weight: 600;">View Accommodation Details →</p>
+                    <p style="color: var(--text-light); font-size: 0.88rem; margin-bottom: 0.5rem;">{loc['distance_km']} away &bull; {loc['driving_time']}</p>
+                    <p style="color: #334155; font-size: 0.88rem; line-height: 1.5; margin-bottom: 0.6rem;">{loc.get('meta_description', loc['intro_text'])}</p>
+                    <p style="color: var(--sapphire-blue); font-size: 0.9rem; font-weight: 600; margin-bottom: 0;">Read Local Guide →</p>
                 </a>
             """
             
@@ -128,12 +173,28 @@ def generate():
     explore_content = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-7CESREJJ0T"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){{dataLayer.push(arguments);}}
+      gtag('js', new Date());
+
+      gtag('config', 'G-7CESREJJ0T');
+    </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Explore Nearby Attractions, Wine &amp; Beaches | Cool-Cat Strand</title>
     <meta name="description" content="Discover 30 top destinations, beaches, golf courses, award-winning wine estates, hiking trails, and medical centers near Cool-Cat B&amp;B in Strand, Western Cape.">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://cool-cat.co.za/explore">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <meta name="apple-mobile-web-app-title" content="Cool-Cat">
 
     <!-- Geo Meta Tags -->
     <meta name="geo.region" content="ZA-WC">
@@ -264,6 +325,9 @@ def generate():
 
     <section class="section" style="padding-top: 0; padding-bottom: 0.5rem;">
         <div class="container">
+            <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.4rem 1.8rem; margin: 1.2rem auto 1.4rem; max-width: 960px; line-height: 1.75; color: #334155;">
+                <p style="margin: 0;"><strong>Why Strand works as a base for the Western Cape:</strong> Cool-Cat sits on the eastern edge of False Bay—under 250m from Strand's sandy shoreline—yet within 15 to 30 minutes of Somerset West, Gordon's Bay, the cliffside R44 Clarence Drive, Stellenbosch wine estates, three championship golf courses, and Cape Town International Airport. Each guide below includes honest driving times, local tips, and seasonal advice to help you plan your stay.</p>
+            </div>
             <!-- Local Page Live Search Bar -->
             <div style="display: flex; justify-content: center; margin: 0.5rem 0 1.8rem 0;">
                 <div style="width: 100%; max-width: 480px; position: relative; display: flex; align-items: center;">
@@ -337,17 +401,17 @@ def generate():
         </div>
     </footer>
 
-<!-- Guest Reviews Modal (Built-in Curated Reviews + Direct Google CTA) -->
+<!-- Guest Reviews Modal (Personal Host Note & Review Invitation + Direct Google CTA) -->
 <div id="reviewsModal" class="modal-overlay">
   <div class="modal-card">
     <button id="closeModalBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
     
     <div class="modal-header-content">
       <h2>Guest Reviews &amp; Ratings</h2>
-      <p>Cool-Cat Holiday Accommodation &bull; Strand, South Africa</p>
+      <p>Cool Cat Holiday Accommodation &bull; Strand, South Africa</p>
       <div class="stars-badge">
         <span>★★★★★</span>
-        <span style="color: #475569; font-size: 0.88rem; font-weight: 600;">(5.0 Rating &bull; Verified Google Reviews)</span>
+        <span style="color: #334155; font-size: 0.88rem; font-weight: 600;">(Rate &amp; Review on Google)</span>
       </div>
     </div>
 
@@ -364,40 +428,29 @@ def generate():
         </a>
       </div>
 
-      <div class="review-card-item">
-        <div class="review-author-row">
-          <div class="review-author-name">Johan &amp; Ansie V. <span class="review-verified-tag">Verified Guest</span></div>
-          <div class="review-date">Recent Stay</div>
+      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 1.25rem 1.4rem; line-height: 1.6; color: #334155; font-size: 0.93rem; text-align: left;">
+        <h3 style="font-size: 1.05rem; color: var(--sapphire-blue-dark); margin-bottom: 0.6rem; font-family: var(--font-heading); display: flex; align-items: center; gap: 0.4rem;">
+          🐾 We Value Your Feedback!
+        </h3>
+        <p style="margin-bottom: 0.85rem; color: #334155; font-style: italic;">
+          &ldquo;At Cool Cat Holiday Accommodation, our goal is to give every guest a peaceful, comfortable, and unforgettable beachside getaway in Strand. Whether you stayed for a weekend escape, a work trip, or a relaxing holiday, your experience means everything to us.&rdquo;
+        </p>
+        <p style="margin-bottom: 0.85rem;">
+          <strong>Why your review matters:</strong><br>
+          As an independent holiday accommodation, honest reviews from our valued guests help fellow travelers find their perfect stay and help us continue improving our hospitality.
+        </p>
+        <div style="background: #FFFFFF; border-left: 3px solid var(--orange); border-radius: 6px; padding: 0.8rem 1rem; margin-bottom: 0.85rem;">
+          <strong style="color: var(--sapphire-blue-dark); font-size: 0.88rem; display: block; margin-bottom: 0.35rem;">💡 Ideas to mention in your review:</strong>
+          <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.86rem; color: #334155; line-height: 1.55;">
+            <li>🏖️ Proximity to Strand Beach (just 250m away)</li>
+            <li>🛏️ Cleanliness, room comfort &amp; relaxation lounges</li>
+            <li>☕ Complimentary refreshments, high-speed Wi-Fi &amp; amenities</li>
+            <li>🤝 Host communication &amp; overall experience</li>
+          </ul>
         </div>
-        <div class="review-stars">★★★★★</div>
-        <p class="review-text">Exceptional stay! Just a short 250m stroll to the beach. The room was spotless, comfortable, and the hospitality was warm and welcoming. We will definitely be back!</p>
-      </div>
-
-      <div class="review-card-item">
-        <div class="review-author-row">
-          <div class="review-author-name">Sarah M. <span class="review-verified-tag">Verified Guest</span></div>
-          <div class="review-date">Holiday Stay</div>
-        </div>
-        <div class="review-stars">★★★★★</div>
-        <p class="review-text">Perfect location in Strand. Safe parking, fast WiFi, and peaceful surroundings. Great value for money and wonderful hosts who made us feel right at home.</p>
-      </div>
-
-      <div class="review-card-item">
-        <div class="review-author-row">
-          <div class="review-author-name">David K. <span class="review-verified-tag">Verified Guest</span></div>
-          <div class="review-date">Business &amp; Leisure</div>
-        </div>
-        <div class="review-stars">★★★★★</div>
-        <p class="review-text">King Arthur room was fantastic. Very clean, quiet, comfortable bed and loved the tea &amp; coffee station. Highly recommended for anyone visiting the Helderberg area.</p>
-      </div>
-
-      <div class="review-card-item">
-        <div class="review-author-row">
-          <div class="review-author-name">Michelle B. <span class="review-verified-tag">Verified Guest</span></div>
-          <div class="review-date">Weekend Getaway</div>
-        </div>
-        <div class="review-stars">★★★★★</div>
-        <p class="review-text">We loved our weekend at Cool-Cat! Close to the ocean, shops, and restaurants. Everything was seamless from check-in to check-out. 5 stars all the way!</p>
+        <p style="margin: 0; font-size: 0.88rem; color: #334155; text-align: center;">
+          💬 <em>Thank you for staying with us &ndash; we appreciate you taking 60 seconds to share your experience on Google!</em>
+        </p>
       </div>
     </div>
   </div>
