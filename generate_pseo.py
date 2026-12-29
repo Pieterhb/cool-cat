@@ -21,7 +21,7 @@ def generate():
         
     # Find latest CSS file
     css_files = [f for f in os.listdir('.') if f.startswith('styles-') and f.endswith('.css')]
-    css_file = css_files[0] if css_files else "styles-v1787671426.css"
+    css_file = css_files[0] if css_files else "styles-v1798542099.css"
     
     today = datetime.date.today().isoformat()
     

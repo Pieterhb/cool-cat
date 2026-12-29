@@ -65,6 +65,17 @@ export async function onRequest(context) {
     targetPath = targetPath.slice(0, -5);
   }
 
+  // Redirect legacy cache-busted stylesheet URLs to the current stylesheet (prevents 404s on cached HTML)
+  const CURRENT_CSS = '/styles-v1798542099.css';
+  if (/^\/styles-v\d+\.css$/.test(targetPath) && targetPath !== CURRENT_CSS) {
+    target.pathname = CURRENT_CSS;
+    target.search = '';
+    if (url.hostname === 'www.cool-cat.co.za') {
+      target.hostname = 'cool-cat.co.za';
+    }
+    return Response.redirect(target.toString(), 301);
+  }
+
   const needsHostRedirect = url.hostname === 'www.cool-cat.co.za';
   if (needsHostRedirect || targetPath !== url.pathname) {
     if (needsHostRedirect) {

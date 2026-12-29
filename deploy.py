@@ -15,21 +15,21 @@ def auto_deploy():
         
     old_css = css_files[0]
     timestamp = int(time.time())
-    new_css = f"styles-v{timestamp}.css"
     
-    print(f"Renaming {old_css} to {new_css} to bust cache...")
-    os.rename(old_css, new_css)
+    # Use query-string cache-busting instead of renaming the CSS file so old cached URLs never 404
+    print(f"Busting cache for {old_css} with ?v={timestamp}...")
+    pattern = re.compile(rf'({re.escape(old_css)})(\?v=\d+)?')
     
-    # 2. Update HTML files
-    html_files = [f for f in os.listdir('.') if f.endswith('.html')]
+    # 2. Update root HTML files (including pseo_template.html)
+    html_files = [f for f in os.listdir('.') if f.endswith('.html') and '_backup' not in f]
     for html_file in html_files:
         with open(html_file, 'r', encoding='utf-8') as f:
             content = f.read()
         
-        content = content.replace(old_css, new_css)
-        
-        with open(html_file, 'w', encoding='utf-8') as f:
-            f.write(content)
+        new_content = pattern.sub(rf'\1?v={timestamp}', content)
+        if new_content != content:
+            with open(html_file, 'w', encoding='utf-8') as f:
+                f.write(new_content)
             
     # 3. Generate pSEO pages
     print("Running pSEO generator...")

@@ -645,6 +645,21 @@ export async function onRequestPost(context) {
     }
 }
 
+export async function onRequestGet() {
+    return new Response(JSON.stringify({
+        success: false,
+        error: 'Method Not Allowed. Use POST.'
+    }), {
+        status: 405,
+        headers: {
+            'Content-Type': 'application/json',
+            'Allow': 'POST, OPTIONS',
+            'X-Robots-Tag': 'noindex, nofollow',
+            'Access-Control-Allow-Origin': '*'
+        }
+    });
+}
+
 export async function onRequestOptions() {
     return new Response(null, {
         headers: {
