@@ -326,7 +326,7 @@ def generate():
     <section class="section" style="padding-top: 0; padding-bottom: 0.5rem;">
         <div class="container">
             <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.4rem 1.8rem; margin: 1.2rem auto 1.4rem; max-width: 960px; line-height: 1.75; color: #334155;">
-                <p style="margin: 0;"><strong>Why Strand works as a base for the Western Cape:</strong> Cool-Cat sits on the eastern edge of False Bay—under 250m from Strand's sandy shoreline—yet within 15 to 30 minutes of Somerset West, Gordon's Bay, the cliffside R44 Clarence Drive, Stellenbosch wine estates, three championship golf courses, and Cape Town International Airport. Each guide below includes honest driving times, local tips, and seasonal advice to help you plan your stay.</p>
+                <p style="margin: 0;"><strong>Why Strand works as a base for the Western Cape:</strong> Cool-Cat sits on the eastern edge of False Bay, under 250m from Strand's sandy shoreline, yet within 15 to 30 minutes of Somerset West, Gordon's Bay, the cliffside R44 Clarence Drive, Stellenbosch wine estates, three championship golf courses, and Cape Town International Airport. Each guide below includes honest driving times, local tips, and seasonal advice to help you plan your stay.</p>
             </div>
             <!-- Local Page Live Search Bar -->
             <div style="display: flex; justify-content: center; margin: 0.5rem 0 1.8rem 0;">
